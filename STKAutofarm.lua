@@ -38,7 +38,7 @@ local function canEscapeByTimer()
 end
 
 local function isPlayerDead()
-    return player:GetAttribute("Dead") == true
+    return player:GetAttribute("Dead") == true or player:GetAttribute("KilledByKiller") == true
 end
 
 local function getCharacter()
