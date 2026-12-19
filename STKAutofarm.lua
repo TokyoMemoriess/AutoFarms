@@ -1,23 +1,3 @@
--- ================================================ DOCUMENTACION ================================================
--- [ Script hecho por tokyomemoriess en Discord. ]
--- [ Juego: Survive the Killer, Roblox ]
--- !! Antes de que ejecutes esto, procura tener "Se el asesino" en falso. !!
--- [ Script: Autofarm Evento [VERSION COMPLETA] ]
--- [ Funciones: Auto Agarrar Regalos, Anti Trampas del Asesino, Auto Escape, Auto Curarse. ]
--- [ Auto curar elfos no se puede usar ahora mismo. Cuando matcha agregue Attachment0 y Attachment1 en su LuaVM. ]
-
-local configuracion = {
-    ["ESCAPAR"] = true, -- si quieres escapar en pleno autofarm entonces dejalo activado, se escapara en 00:55 x ahi.
-    --["CURARELFOS"] = true, -- si quieres curar elfos despues de agarrar los regalos entonces dejalo activado.
-    ["AGARRARGIFTS"] = true, -- obvio ni necesita decirse
-    ["REVIVIROTROS"] = true, -- por si quieres revivir a otras personas para ganar un poco mas de dinero.
-    ["RETRASODETP"] = 0.275,
-    ["DISTANCIACERCANADELKILLER"] = 40, -- Distancia máxima (en studs) a la que puede estar el Killer para considerarlo una amenaza y evitar revivir a otros jugadores.
-    ["DISTANCIASEGURADELKILLER"] = 50, -- Distancia que debe alejarse el Killer para que se vuelva a permitir revivir a otros jugadores.
-    ["DISTANCIACAMPINGTARGET"] = 50, -- Distancia máxima (en studs) a la que puede estar el Killer del jugador caido para considerarlo camping y no intentar revivirlo.
-    ["DISTANCIASEGURATARGET"] = 60, -- Distancia que debe alejarse el Killer del jugador caido para que se vuelva a permitir revivirlo.
-}
-
 local player = game:GetService('Players').LocalPlayer
 local replicatedStorage = game:GetService('ReplicatedStorage')
 local workspace = game:GetService('Workspace')
