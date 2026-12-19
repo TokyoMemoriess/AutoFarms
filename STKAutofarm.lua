@@ -17,6 +17,26 @@ local killerNearby = false
 local grabbedLoot = {}
 local campThreats = {}
 
+local function getTimer()
+    local timer = workspace:GetAttribute("Timer")
+    if typeof(timer) == "number" then
+        return timer
+    end
+    return nil
+end
+
+local function canFarm()
+    local timer = getTimer()
+    if not timer then return false end
+    return timer > configuracion["TIEMPORESTANTEPARADEJARDEFARMEAR"]
+end
+
+local function canEscapeByTimer()
+    local timer = getTimer()
+    if not timer then return false end
+    return timer <= configuracion["TIEMPORESTANTEPARADEJARDEFARMEAR"]
+end
+
 local function isPlayerDead()
     return player:GetAttribute("Dead") == true
 end
@@ -113,10 +133,9 @@ local function escape()
     if not farming then return end
     if isPlayerDead() then return end
 
-    local timer = workspace:GetAttribute("Timer")
     local exitsOpen = workspace:GetAttribute("ExitsOpen")
 
-    if exitsOpen ~= true and (typeof(timer) ~= "number" or timer > 55) then
+    if exitsOpen ~= true and not canEscapeByTimer() then
         return
     end
 
@@ -219,6 +238,7 @@ local function grabLoot()
     if isPlayerDead() then return end
     if not configuracion["AGARRARGIFTS"] then return end
     if not farming then return end
+    if not canFarm() then return end
 
     local character, humanoidRootPart = getCharacter()
     local map, gamemode = getCurrentMapnGamemode()
@@ -308,19 +328,14 @@ local function revivePlayer()
 
     reviving = true
 
-    while farming and not isPlayerDead() do
+     hile farming and not isPlayerDead() and canFarm() do
         if player:GetAttribute("Downed") == true then break end
 
         local target = getNearestDownedSurvivor()
         if not target then break end
         if isKillerNearby() then break end
 
-        while farming
-            and not isPlayerDead()
-            and target.Parent
-            and target:GetAttribute("Downed") == true
-            and player:GetAttribute("Downed") ~= true
-            and not isKillerNearby() do
+        while farming and not isPlayerDead() and canFarm() and target.Parent and target:GetAttribute("Downed") == true and player:GetAttribute("Downed") ~= true and not isKillerNearby() do
 
             local lives = target:GetAttribute("Lives")
             if typeof(lives) ~= "number" or lives <= 0 then break end
@@ -409,7 +424,7 @@ local function startFarmingLoop()
                 break
             end
 
-            if configuracion["REVIVIROTROS"] then
+            if configuracion["REVIVIROTROS"] and canFarm() then
                 local downedSurvivor = getNearestDownedSurvivor()
                 if downedSurvivor and not isKillerNearby() then
                     revivePlayer()
