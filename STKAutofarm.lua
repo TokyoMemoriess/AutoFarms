@@ -328,7 +328,7 @@ local function revivePlayer()
 
     reviving = true
 
-     hile farming and not isPlayerDead() and canFarm() do
+     while farming and not isPlayerDead() and canFarm() do
         if player:GetAttribute("Downed") == true then break end
 
         local target = getNearestDownedSurvivor()
