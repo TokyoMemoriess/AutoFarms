@@ -16,6 +16,8 @@ local originalAnchored = nil
 local killerNearby = false
 local grabbedLoot = {}
 local campThreats = {}
+local escapeDelayStart = nil
+local roundInProgress = false
 
 local function getTimer()
     local timer = workspace:GetAttribute("Timer")
@@ -31,10 +33,37 @@ local function canFarm()
     return timer > configuracion["TIEMPORESTANTEPARADEJARDEFARMEAR"]
 end
 
-local function canEscapeByTimer()
+local function updateRoundState()
     local timer = getTimer()
-    if not timer then return false end
-    return timer <= configuracion["TIEMPORESTANTEPARADEJARDEFARMEAR"]
+    if timer == nil then
+        roundInProgress = false
+    elseif timer > configuracion["TIEMPORESTANTEPARADEJARDEFARMEAR"] then
+        roundInProgress = true
+    end
+end
+
+local function canEscapeByTimer()
+    updateRoundState()
+    if not roundInProgress then
+        escapeDelayStart = nil
+        return false
+    end
+
+    local timer = getTimer()
+    if not timer then
+        escapeDelayStart = nil
+        return false
+    end
+
+    if timer <= configuracion["TIEMPORESTANTEPARADEJARDEFARMEAR"] then
+        if escapeDelayStart == nil then
+            escapeDelayStart = os.clock()
+        end
+        return (os.clock() - escapeDelayStart) >= configuracion["DELAYDEESCAPE"]
+    end
+
+    escapeDelayStart = nil
+    return false
 end
 
 local function isPlayerDead()
@@ -132,6 +161,8 @@ local function escape()
     if escaping then return end
     if not farming then return end
     if isPlayerDead() then return end
+    updateRoundState()
+    if not roundInProgress then return end
 
     local exitsOpen = workspace:GetAttribute("ExitsOpen")
 
@@ -486,15 +517,37 @@ end)
 
 task.spawn(function()
     local wasDead = isPlayerDead()
+    local lastTimer = getTimer()
+
     while true do
         task.wait(0.2)
+
         local nowDead = isPlayerDead()
+        local nowTimer = getTimer()
+
+        local shouldRestart = false
+
         if wasDead and not nowDead then
+            shouldRestart = true
+        end
+
+        local timerWasLow = lastTimer == nil or lastTimer <= configuracion["TIEMPORESTANTEPARADEJARDEFARMEAR"]
+        local timerIsHigh = nowTimer ~= nil and nowTimer > configuracion["TIEMPORESTANTEPARADEJARDEFARMEAR"]
+
+        if timerWasLow and timerIsHigh then
+            shouldRestart = true
+        end
+
+        if shouldRestart then
             escaping = false
             if not farming then
+                campThreats = {}
+                grabbedLoot = {}
                 startFarmingLoop()
             end
         end
+
         wasDead = nowDead
+        lastTimer = nowTimer
     end
 end)
